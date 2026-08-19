@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>일본어 지문 어휘 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --turf: #1f4d36;
+    --turf-dark: #12301f;
+    --dirt: #b8703e;
+    --dirt-light: #e7bd8a;
+    --cream: #f6f0e2;
+    --navy: #16223d;
+    --stitch: #c0392b;
+    --gold: #d9a634;
+    --ink: #241a10;
+    --bg1: #2c6b48;
+    --bg2: #1f4d36;
+    --bg3: #12301f;
+  }
+  body.theme-pink{
+    --turf: #c2185b;
+    --turf-dark: #7a1f45;
+    --dirt: #e8a0b4;
+    --dirt-light: #f6d7de;
+    --cream: #fdf2f4;
+    --gold: #e8749a;
+    --bg1: #e8a0b4;
+    --bg2: #c2185b;
+    --bg3: #7a1f45;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 50% -10%, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+    font-family:'Noto Sans KR','Noto Sans JP',sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 14px 60px;
+    transition:background .4s ease;
+  }
+  .wrap{ width:100%; max-width:640px; }
+
+  .chapter-tag{
+    text-align:center; font-family:'Teko',sans-serif; letter-spacing:.16em;
+    font-size:14px; color:var(--gold); text-transform:uppercase; margin-bottom:8px;
+    transition:color .3s ease;
+  }
+
+  /* scoreboard */
+  .scoreboard{
+    background:#0c1526; border-radius:10px; padding:10px 12px;
+    display:flex; gap:6px; justify-content:center; margin-bottom:18px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.35);
+  }
+  .inning{
+    flex:1; text-align:center; font-family:'Teko',sans-serif; font-weight:600;
+    color:#3a4a63; border-radius:5px; padding:6px 0 4px; font-size:13px;
+    transition:all .25s ease; letter-spacing:.05em;
+  }
+  .inning .num{ display:block; font-size:20px; line-height:1; }
+  .inning.done{ color:var(--gold); background:rgba(217,166,52,.08); }
+  .inning.active{ color:#fff8e6; background:rgba(217,166,52,.22); box-shadow:0 0 0 1px rgba(217,166,52,.5) inset; }
+
+  /* card */
+  .card{
+    background:var(--cream);
+    border-radius:14px;
+    padding:26px 22px 22px;
+    position:relative;
+    box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    overflow:hidden;
+    transition:background .4s ease;
+  }
+  .stitch-row{
+    position:absolute; top:14px; left:0; right:0; height:0;
+    border-top:2px dashed var(--stitch); opacity:.35;
+  }
+  .icon-holder{
+    width:64px;height:64px;margin:6px auto 14px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .kr-full{
+    text-align:center; font-size:13px; color:#6b5d47; margin:0 0 14px;
+    font-weight:500;
+  }
+  .jp-sentence{
+    font-family:'Noto Serif JP',serif; font-weight:700;
+    font-size:clamp(19px,5.6vw,24px); text-align:center; line-height:1.7;
+    color:var(--ink); margin:0 0 22px;
+  }
+  .blank-slot{
+    display:inline-block; min-width:110px; padding:4px 12px; margin:0 3px;
+    border:2px solid var(--dirt); border-radius:6px; color:var(--stitch); font-weight:700;
+    vertical-align:middle; transition:all .2s ease;
+  }
+  .blank-slot.empty{ color:transparent; background:#fff; border-style:solid; }
+  .blank-slot.filled{ color:var(--stitch); background:#fdf6ea; border-color:var(--turf); }
+
+  .options{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;
+  }
+  .opt{
+    font-family:'Noto Sans JP',sans-serif; font-weight:500; font-size:16px;
+    background:#fff; border:2px solid var(--dirt-light); color:var(--ink);
+    border-radius:9px; padding:12px 8px; cursor:pointer; text-align:center;
+    transition:transform .12s ease, background .15s ease, border-color .15s ease;
+  }
+  .opt:hover{ border-color:var(--dirt); background:#fffaf1; }
+  .opt:active{ transform:scale(.97); }
+  .opt.correct{ background:#e5f4ea; border-color:var(--turf); color:var(--turf); }
+  .opt.wrong{ background:#fbe7e4; border-color:var(--stitch); color:var(--stitch); animation:shake .32s; }
+  .opt[disabled]{ cursor:default; }
+
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);}
+    75%{transform:translateX(5px);}
+  }
+
+  .feedback{
+    min-height:22px; text-align:center; font-size:13.5px; font-weight:700;
+    margin:10px 0 4px;
+  }
+  .feedback.ok{ color:var(--turf); }
+  .feedback.no{ color:var(--stitch); }
+
+  .next-btn{
+    display:block; width:100%; margin-top:12px; padding:13px;
+    background:var(--turf); color:#fff; border:none; border-radius:9px;
+    font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:15px;
+    cursor:pointer; opacity:0; transform:translateY(6px); pointer-events:none;
+    transition:all .25s ease;
+  }
+  .next-btn.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .next-btn:hover{ background:var(--turf-dark); }
+
+  /* final screen */
+  .final{ text-align:center; }
+  .final .trophy{ font-size:52px; margin-bottom:6px; }
+  .final h2{
+    font-family:'Noto Serif JP',serif; font-size:24px; margin:4px 0 2px; color:var(--ink);
+  }
+  .final .sub{ color:#6b5d47; font-size:13.5px; margin-bottom:18px; }
+  .closing-jp{ font-family:'Noto Serif JP',serif; font-weight:700; font-size:19px; margin:4px 0 2px;}
+  .closing-kr{ font-size:13.5px; color:#6b5d47; margin-bottom:20px;}
+  .avg-board{
+    background:#0c1526; border-radius:10px; padding:16px; margin:0 0 20px;
+    color:var(--cream);
+  }
+  .avg-board .label{ font-family:'Teko',sans-serif; letter-spacing:.15em; font-size:13px; color:var(--gold); }
+  .avg-board .value{ font-family:'Teko',sans-serif; font-size:44px; font-weight:600; color:#fff8e6; line-height:1.1;}
+  .avg-board .note{ font-size:12px; opacity:.75; margin-top:2px; }
+  .restart-btn{
+    background:var(--stitch); color:#fff; border:none; border-radius:9px;
+    padding:12px 20px; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  .restart-btn:hover{ background:#a53127; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chapter-tag" id="chapterTag"></div>
+  <div class="scoreboard" id="scoreboard"></div>
+
+  <div class="card" id="card">
+    <div class="stitch-row"></div>
+  </div>
+</div>
+
+<script>
+const chapter1Stages = [
+  {
+    icon: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#c0392b" stroke-width="2.5"/><path d="M12 20 Q32 30 12 44" fill="none" stroke="#c0392b" stroke-width="2"/><path d="M52 20 Q32 30 52 44" fill="none" stroke="#c0392b" stroke-width="2"/><text x="32" y="39" font-size="24" text-anchor="middle" font-family="Georgia" fill="#16223d">?</text></svg>`,
+    before: "みなさんは ", after: " スポーツが すきですか。",
+    kr: "여러분은 어떤 스포츠를 좋아합니까?",
+    answer: "どんな",
+    options: ["どんな", "どの", "どこの", "どう"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><circle cx="24" cy="24" r="9" fill="#e7bd8a"/><rect x="17" y="33" width="14" height="18" rx="4" fill="#1f4d36"/><circle cx="45" cy="40" r="9" fill="#fff" stroke="#c0392b" stroke-width="2"/><path d="M38 38 q7 4 0 8" stroke="#c0392b" stroke-width="1.5" fill="none"/></svg>`,
+    before: "ぼくは ", after: " やきゅうが だいすきです。",
+    kr: "나는 어릴 때부터 야구를 무척 좋아합니다.",
+    answer: "こどもの ときから",
+    options: ["こどもの ときから", "こどもの ときまで", "こどもの とき", "こどもから"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><rect x="12" y="26" width="40" height="26" fill="#e7bd8a"/><polygon points="32,10 10,26 54,26" fill="#b8703e"/><rect x="27" y="36" width="10" height="16" fill="#16223d"/></svg>`,
+    before: "それで、やきゅうが つよい この こうこうに ",
+    after: "。",
+    kr: "그래서 야구가 강한 이 고등학교에 입학했습니다.",
+    answer: "にゅうがくしました",
+    options: ["にゅうがくしました", "そつぎょうしました", "てんこうしました", "たいがくしました"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><path d="M8 50 Q32 20 56 50" stroke="#b8703e" stroke-width="4" fill="none"/><circle cx="14" cy="46" r="6" fill="#e7bd8a"/><rect x="10" y="52" width="8" height="8" fill="#1f4d36"/><polygon points="50,12 56,20 44,20" fill="#c0392b"/></svg>`,
+    before: "こうしえんに ",
+    after: " まいにち れんしゅうしています。",
+    kr: "고시엔에 가기 위해 매일 연습하고 있습니다.",
+    answer: "いく ために",
+    options: ["いく ために", "いった あとで", "いく まえに", "いきながら"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><rect x="14" y="10" width="4" height="42" fill="#7a5230"/><polygon points="18,12 46,20 18,28" fill="#d9a634"/><text x="26" y="24" font-size="10" fill="#16223d" font-family="Georgia">今</text></svg>`,
+    before: "", after: " ぜったい こうしえんに いきます！",
+    kr: "올해에는 반드시 고시엔에 가겠습니다.",
+    answer: "ことしは",
+    options: ["ことしは", "らいねんは", "きょねんは", "まいとしは"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><polygon points="10,26 34,18 34,34" fill="#c0392b"/><rect x="32" y="24" width="22" height="4" fill="#16223d"/><circle cx="18" cy="44" r="4" fill="#e7bd8a"/><circle cx="30" cy="46" r="4" fill="#e7bd8a"/><circle cx="42" cy="44" r="4" fill="#e7bd8a"/></svg>`,
+    before: "みなさん ", after: " ください！",
+    kr: "여러분 응원해 주세요.",
+    answer: "おうえんして",
+    options: ["おうえんして", "おうえんしないで", "おうえんされて", "おうえんしましょう"]
+  }
+];
+
+const chapter2Stages = [
+  {
+    icon: `<svg viewBox="0 0 64 64"><circle cx="26" cy="24" r="10" fill="#f6d7de" stroke="#c2185b" stroke-width="2"/><path d="M40 44 q6 -14 -4 -18" stroke="#c2185b" stroke-width="2.5" fill="none"/><path d="M14 46 q6 -12 12 -12" stroke="#c2185b" stroke-width="2.5" fill="none"/></svg>`,
+    before: "", after: "、こんばんは。",
+    kr: "여러분 안녕하세요?",
+    answer: "みなさん",
+    options: ["みなさん", "せんせい", "みんなさん", "おきゃくさん"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><rect x="28" y="10" width="8" height="30" rx="4" fill="#fff" stroke="#c2185b" stroke-width="2"/><circle cx="32" cy="46" r="10" fill="#c2185b"/><line x1="40" y1="14" x2="48" y2="12" stroke="#e8749a" stroke-width="2"/><line x1="40" y1="22" x2="50" y2="22" stroke="#e8749a" stroke-width="2"/></svg>`,
+    before: "さいきん、ずっと ", after: "。",
+    kr: "요즘 계속 따뜻하지요.",
+    answer: "あたたかいですね",
+    options: ["あたたかいですね", "さむいですね", "あつすぎますね", "すずしいですね"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><circle cx="32" cy="12" r="5" fill="#f6d7de" stroke="#c2185b" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="#f6d7de" stroke="#c2185b" stroke-width="1.5"/><circle cx="44" cy="20" r="5" fill="#f6d7de" stroke="#c2185b" stroke-width="1.5"/><circle cx="14" cy="32" r="5" fill="#f6d7de" stroke="#c2185b" stroke-width="1.5"/><circle cx="50" cy="32" r="5" fill="#f6d7de" stroke="#c2185b" stroke-width="1.5"/><circle cx="32" cy="24" r="4" fill="#e8749a"/></svg>`,
+    before: "ふくおかは もう さくらが ", after: "。",
+    kr: "후쿠오카는 벌써 벚꽃이 보입니다.",
+    answer: "みえます",
+    options: ["みえます", "きえます", "みせます", "みられません"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><rect x="28" y="8" width="8" height="44" fill="#c2185b"/><polygon points="16,20 48,20 32,4" fill="#e8749a"/><rect x="20" y="30" width="24" height="4" fill="#fff"/><rect x="22" y="40" width="20" height="4" fill="#fff"/></svg>`,
+    before: "３がつ１５にちには ", after: " さくらが さくでしょう。",
+    kr: "3월 15일에는 도쿄에도 벚꽃이 피겠습니다.",
+    answer: "とうきょうにも",
+    options: ["とうきょうにも", "とうきょうでも", "とうきょうから", "とうきょうまで"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="12" fill="#f4b942"/><g stroke="#f4b942" stroke-width="3"><line x1="32" y1="6" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="58"/><line x1="6" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="58" y2="32"/><line x1="14" y1="14" x2="19" y2="19"/><line x1="45" y1="45" x2="50" y2="50"/><line x1="50" y1="14" x2="45" y2="19"/><line x1="19" y1="45" x2="14" y2="50"/></g></svg>`,
+    before: "らいしゅうは ", after: "。",
+    kr: "다음 주는 맑겠습니다.",
+    answer: "はれるでしょう",
+    options: ["はれるでしょう", "くもるでしょう", "あめでしょう", "ゆきでしょう"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><rect x="10" y="38" width="44" height="14" rx="2" fill="#e8749a"/><circle cx="20" cy="26" r="4" fill="#f6d7de" stroke="#c2185b" stroke-width="1.2"/><circle cx="30" cy="22" r="4" fill="#f6d7de" stroke="#c2185b" stroke-width="1.2"/><circle cx="40" cy="26" r="4" fill="#f6d7de" stroke="#c2185b" stroke-width="1.2"/></svg>`,
+    before: "みなさん、", after: " おはなみは どうですか。",
+    kr: "여러분, 주말에 벚꽃놀이 어떠세요?",
+    answer: "しゅうまつに",
+    options: ["しゅうまつに", "へいじつに", "ごぜんちゅうに", "らいげつに"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><path d="M40 10 A16 16 0 1 0 40 42 A20 20 0 1 1 40 10 Z" fill="#16223d"/><circle cx="46" cy="16" r="1.6" fill="#fff"/><circle cx="52" cy="26" r="1.6" fill="#fff"/><circle cx="44" cy="30" r="1.6" fill="#fff"/></svg>`,
+    before: "まだ ", after: " さむいです。",
+    kr: "아직 밤에는 춥습니다.",
+    answer: "よるは",
+    options: ["よるは", "あさは", "ひるは", "ゆうがたは"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><path d="M22 12 L32 20 L42 12 L48 18 L48 52 L16 52 L16 18 Z" fill="#4a7fb5"/><rect x="27" y="24" width="10" height="16" fill="#fff"/></svg>`,
+    before: "うわぎを ", after: " ください。",
+    kr: "겉옷을 가지고 가세요.",
+    answer: "もって いって",
+    options: ["もって いって", "もって きて", "きて いって", "おいて いって"]
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="32" rx="3" fill="#16223d"/><rect x="8" y="12" width="48" height="32" rx="3" fill="none" stroke="#e8749a" stroke-width="2"/><circle cx="26" cy="28" r="7" fill="#f4b942"/><path d="M36 34 q6 -8 -2 -12" stroke="#fff" stroke-width="2" fill="none"/><rect x="24" y="46" width="16" height="4" fill="#7a1f45"/></svg>`,
+    before: "いじょう、", after: "でした。",
+    kr: "이상, 일기 예보였습니다.",
+    answer: "てんきよほう",
+    options: ["てんきよほう", "てんきずほう", "てんきほうこく", "てんきにゅーす"]
+  }
+];
+
+const chapters = [
+  { theme: '', label: '지문 1 · やきゅう部員のスピーチ', stages: chapter1Stages },
+  { theme: 'theme-pink', label: '지문 2 · てんきよほう', stages: chapter2Stages }
+];
+
+let chapterIdx = 0;
+let stageIdx = 0;
+let correctFirstTry = 0;
+let wrongThisStage = 0;
+let solved = false;
+
+const card = document.getElementById('card');
+const scoreboardEl = document.getElementById('scoreboard');
+const chapterTagEl = document.getElementById('chapterTag');
+
+function totalStages(){
+  return chapters.reduce((sum, c) => sum + c.stages.length, 0);
+}
+
+function shuffled(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function renderScoreboard(){
+  const stages = chapters[chapterIdx].stages;
+  scoreboardEl.innerHTML = '';
+  for(let i=0;i<stages.length;i++){
+    const div = document.createElement('div');
+    div.className = 'inning' + (i < stageIdx ? ' done' : (i === stageIdx ? ' active' : ''));
+    div.innerHTML = `<span class="num">${i < stageIdx ? '✓' : i+1}</span>${i+1}회`;
+    scoreboardEl.appendChild(div);
+  }
+}
+
+function renderStage(){
+  document.body.className = chapters[chapterIdx].theme;
+  chapterTagEl.textContent = chapters[chapterIdx].label;
+
+  solved = false;
+  wrongThisStage = 0;
+  const s = chapters[chapterIdx].stages[stageIdx];
+  const opts = shuffled(s.options);
+
+  card.innerHTML = `
+    <div class="stitch-row"></div>
+    <div class="icon-holder">${s.icon}</div>
+    <p class="kr-full">${s.kr}</p>
+    <p class="jp-sentence">${s.before}<span class="blank-slot empty" id="blankSlot">${s.answer}</span>${s.after}</p>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">다음 페이지로 ▶</button>
+  `;
+
+  const optionsEl = document.getElementById('options');
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => handleAnswer(opt, btn));
+    optionsEl.appendChild(btn);
+  });
+
+  renderScoreboard();
+}
+
+function handleAnswer(opt, btn){
+  if(solved) return;
+  const s = chapters[chapterIdx].stages[stageIdx];
+  const feedback = document.getElementById('feedback');
+  if(opt === s.answer){
+    solved = true;
+    btn.classList.add('correct');
+    document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    document.getElementById('blankSlot').classList.remove('empty');
+    document.getElementById('blankSlot').classList.add('filled');
+    feedback.textContent = wrongThisStage === 0 ? '정답이에요! 잘했어요!' : '정답이에요! 다음으로 가볼까요?';
+    feedback.className = 'feedback ok';
+    if(wrongThisStage === 0) correctFirstTry++;
+    document.getElementById('nextBtn').classList.add('show');
+  } else {
+    wrongThisStage++;
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 320);
+    feedback.textContent = '땡! 다시 한번 생각해봐요.';
+    feedback.className = 'feedback no';
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if(e.target && e.target.id === 'nextBtn'){
+    stageIdx++;
+    if(stageIdx >= chapters[chapterIdx].stages.length){
+      if(chapterIdx < chapters.length - 1){
+        chapterIdx++;
+        stageIdx = 0;
+        renderStage();
+      } else {
+        renderFinal();
+      }
+    } else {
+      renderStage();
+    }
+  }
+  if(e.target && e.target.id === 'restartBtn'){
+    chapterIdx = 0;
+    stageIdx = 0;
+    correctFirstTry = 0;
+    renderStage();
+  }
+});
+
+function battingAverage(){
+  const avg = correctFirstTry / totalStages();
+  if(avg >= 1) return '1.000';
+  return '.' + String(Math.round(avg*1000)).padStart(3,'0');
+}
+
+function renderFinal(){
+  document.querySelectorAll('.inning').forEach(el => {
+    el.classList.add('done');
+    el.classList.remove('active');
+  });
+  chapterTagEl.textContent = '전체 지문 완료';
+  card.innerHTML = `
+    <div class="stitch-row"></div>
+    <div class="final">
+      <div class="trophy">🏆</div>
+      <h2>모든 지문 완료!</h2>
+      <p class="sub">두 지문의 어휘 빈칸을 모두 채웠어요</p>
+      <p class="closing-jp">いじょうです。ありがとうございました。</p>
+      <p class="closing-kr">이상입니다. 감사합니다.</p>
+      <div class="avg-board">
+        <div class="label">FIRST-TRY BATTING AVERAGE</div>
+        <div class="value">${battingAverage()}</div>
+        <div class="note">${correctFirstTry} / ${totalStages()} 문장을 한 번에 맞혔어요</div>
+      </div>
+      <button class="restart-btn" id="restartBtn">🔁 처음부터 다시 도전하기</button>
+    </div>
+  `;
+}
+
+renderStage();
+</script>
+</body>
+</html>
